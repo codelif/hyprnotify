@@ -7,6 +7,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func GetHyprSocketAddr() string {
@@ -55,6 +56,13 @@ func (hypr HyprConn) HyprCtl(args ...string) {
 	if err != nil {
 		panic(err)
 	}
+
+	// Read Hyprland's reply before closing. Closing a unix socket with an
+	// unread response can reset the connection and cause Hyprland to abort
+	// the command, so we always drain the reply first.
+	_ = conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+	buf := make([]byte, 4096)
+	_, _ = conn.Read(buf)
 }
 
 func (hypr HyprConn) SendNotification(nf *Notification) {
