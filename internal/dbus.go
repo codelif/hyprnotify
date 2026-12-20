@@ -194,13 +194,13 @@ func parse_hints(nf *Notification, hints map[string]dbus.Variant) {
 
 	if !FixedFontSize {
 		font_size, ok := hints["x-hyprnotify-font-size"].Value().(int32)
-		if ok {
+		if ok && font_size >= 1 && font_size <= 255 {
 			nf.font_size.value = uint8(font_size)
 		}
 	}
 
 	hint_icon, ok := hints["x-hyprnotify-icon"].Value().(int32)
-	if ok {
+	if ok && hint_icon >= nf.icon.WARNING && hint_icon <= nf.icon.OK {
 		nf.icon.value = hint_icon
 		nf.icon.padding = ""
 		nf.color.value = nf.color.DEFAULT
@@ -208,9 +208,7 @@ func parse_hints(nf *Notification, hints map[string]dbus.Variant) {
 
 	hint_color, ok := hints["x-hyprnotify-color"].Value().(string)
 	if ok {
-		if string(hint_color[0]) == "#" {
-			hint_color = hint_color[1:]
-		}
+		hint_color = strings.TrimPrefix(hint_color, "#")
 		if len(hint_color) == 6 && is_valid_hex_string(hint_color) {
 			nf.color.value = nf.color.HEX(hint_color)
 		}

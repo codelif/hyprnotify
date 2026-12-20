@@ -196,10 +196,11 @@ notify-send "This is serious stuff!" -u critical -t 20000
 ### Custom Hints
 |          Hint           |              Example                |              Remark              |
 |:-----------------------:|:-----------------------------------:|:--------------------------------:|
-| `x-hyprnotify-font-size`| `int:x-hyprnotify-font-size:30`     | font size for notification       |
-| `x-hyprnotify-color`    | `string:x-hyprnotify-color:#ff30fa` | hex color code for notif. color  |
-| `x-hyprnotify-icon`     | `int:x-hyprnotify-icon:3`           | icon identifier for notification |
+| `x-hyprnotify-font-size`| `int:x-hyprnotify-font-size:30`     | font size from 1 to 255          |
+| `x-hyprnotify-color`    | `string:x-hyprnotify-color:#ff30fa` | six hex digits with optional `#` |
+| `x-hyprnotify-icon`     | `int:x-hyprnotify-icon:3`           | icon identifier from 0 to 5      |
 
+Hyprnotify ignores invalid custom hints.
 
 #### `x-hyprnotify-icon`
 | ID |   Icon | Preview |
