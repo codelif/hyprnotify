@@ -204,12 +204,12 @@ notify-send "This is serious stuff!" -u critical -t 20000
 #### `x-hyprnotify-icon`
 | ID |   Icon | Preview |
 |:--:|:-------|:-------:|
-| `0` | WARNING  | ![WARNING](assets/previews/3-warning.png) |
-| `1` | INFO     | ![INFO](assets/previews/0-info.png) |
-| `2` | HINT     | ![HINT](assets/previews/1-hint.png) |
-| `3` | ERROR    | ![ERROR](assets/previews/2-error.png) |
-| `4` | CONFUSED | ![CONFUSED](assets/previews/5-confused.png) |
-| `5` | OK       | ![OK](assets/previews/4-ok.png) |
+| `0` | WARNING  | ![WARNING](assets/previews/0-warning.png) |
+| `1` | INFO     | ![INFO](assets/previews/1-info.png) |
+| `2` | HINT     | ![HINT](assets/previews/2-hint.png) |
+| `3` | ERROR    | ![ERROR](assets/previews/3-error.png) |
+| `4` | CONFUSED | ![CONFUSED](assets/previews/4-confused.png) |
+| `5` | OK       | ![OK](assets/previews/5-ok.png) |
 ### Note about `replace-id`:
 When using `replace-id` with `notify-send`
 ```sh
