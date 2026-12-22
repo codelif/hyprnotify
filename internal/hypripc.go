@@ -13,13 +13,13 @@ import (
 func GetHyprSocketAddr() string {
 	instance_signature := os.Getenv("HYPRLAND_INSTANCE_SIGNATURE")
 	if instance_signature == "" {
-		fmt.Println("Hyprland is not running!")
+		fmt.Fprintln(os.Stderr, "Hyprland is not running!")
 		os.Exit(1)
 	}
 
 	runtime_dir := os.Getenv("XDG_RUNTIME_DIR")
 	if runtime_dir == "" {
-		runtime_dir = "/run/user/1000" // try for first user
+		runtime_dir = "/run/user/" + strconv.Itoa(os.Getuid())
 	}
 
 	socket_addr := path.Join(runtime_dir, "/hypr", instance_signature, "/.socket.sock")
@@ -35,7 +35,7 @@ func GetHyprSocketAddr() string {
 		return socket_addr
 	}
 
-	fmt.Println("Hyprland IPC path is not available!")
+	fmt.Fprintln(os.Stderr, "Hyprland IPC path is not available!")
 	os.Exit(1)
 	return ""
 }
