@@ -204,13 +204,12 @@ notify-send "This is serious stuff!" -u critical -t 20000
 #### `x-hyprnotify-icon`
 | ID |   Icon | Preview |
 |:--:|:-------|:-------:|
-|`0` |WARNING |![WARNING](https://github.com/codelif/hyprnotify/assets/68972644/7bf5ff97-1d6a-45b0-9715-7e8d1535d866)|
-|`1` |INFO    |![INFO](https://github.com/codelif/hyprnotify/assets/68972644/473e5752-42b3-44cf-bd07-bed64abc9660)|
-|`2` |HINT    |![HINT](https://github.com/codelif/hyprnotify/assets/68972644/ffc6ff60-1058-4e5b-8fe3-611ba4b40206)|
-|`3` |ERROR   |![ERROR](https://github.com/codelif/hyprnotify/assets/68972644/630b2979-382b-4fe3-902e-6ee3526fcfe4)|
-|`4` |CONFUSED|![CONFUSED](https://github.com/codelif/hyprnotify/assets/68972644/64ae100b-dc2c-46dd-be8c-afdacb03042b)|
-|`5` |OK      |![OK](https://github.com/codelif/hyprnotify/assets/68972644/2b66a258-5e07-4683-a798-fe6f47d67716)|
-
+| `0` | WARNING  | ![WARNING](assets/previews/0-warning.png) |
+| `1` | INFO     | ![INFO](assets/previews/1-info.png) |
+| `2` | HINT     | ![HINT](assets/previews/2-hint.png) |
+| `3` | ERROR    | ![ERROR](assets/previews/3-error.png) |
+| `4` | CONFUSED | ![CONFUSED](assets/previews/4-confused.png) |
+| `5` | OK       | ![OK](assets/previews/5-ok.png) |
 ### Note about `replace-id`:
 When using `replace-id` with `notify-send`
 ```sh
