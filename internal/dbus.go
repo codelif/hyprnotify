@@ -157,6 +157,10 @@ func (n DBusNotify) Notify(
 }
 
 func (n DBusNotify) CloseNotification(id uint32) *dbus.Error {
+	// id 0 is never a real notification; the loop below would wrap around and never end.
+	if id == 0 {
+		return nil
+	}
 	count := 0
 	notifState.Lock()
 	for i := current_id; i >= id; i-- {
