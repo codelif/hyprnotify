@@ -185,6 +185,17 @@ func (n DBusNotify) GetServerInformation() (string, string, string, string, *dbu
 	return PACKAGE, VENDOR, VERSION, FDN_SPEC_VERSION, nil
 }
 
+// emitClose sends the NotificationClosed signal. It is a variable so tests can
+// replace it: conn is nil outside InitDBus.
+var emitClose = func(id uint32, reason uint32) {
+	conn.Emit(
+		FDN_PATH,
+		"org.freedesktop.Notifications.NotificationClosed",
+		id,
+		reason,
+	)
+}
+
 func SendCloseSignal(timeout int32, id uint32, reason uint32, flag chan uint32) {
 	d := time.Duration(int64(timeout)) * time.Millisecond
 
@@ -195,12 +206,7 @@ func SendCloseSignal(timeout int32, id uint32, reason uint32, flag chan uint32) 
 	case <-tick.C:
 	case reason = <-flag:
 	}
-	conn.Emit(
-		FDN_PATH,
-		"org.freedesktop.Notifications.NotificationClosed",
-		id,
-		reason,
-	)
+	emitClose(id, reason)
 
 	notifState.Lock()
 	delete(ongoing_notifications, id)
