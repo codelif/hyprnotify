@@ -5,6 +5,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/godbus/dbus/v5"
@@ -74,6 +75,10 @@ var (
 	FixedFontSize               bool
 )
 
+// notifState guards current_id and ongoing_notifications. godbus runs every
+// method call in its own goroutine, so these are accessed concurrently.
+var notifState sync.Mutex
+
 const wrapLimit = 50
 
 type DBusNotify string
@@ -97,10 +102,13 @@ func (n DBusNotify) Notify(
 	if replaces_id > 0 {
 		n.CloseNotification(replaces_id)
 	}
+	notifState.Lock()
 	if current_id == MAX_UINT32 {
 		current_id++
 	}
 	current_id++
+	id := current_id
+	notifState.Unlock()
 
 	// Send Notification
 	nf := NewNotification()
@@ -141,20 +149,32 @@ func (n DBusNotify) Notify(
 	}
 	// ClosedNotification Signal Stuff
 	flag := make(chan uint32, 1)
-	ongoing_notifications[current_id] = flag
-	go SendCloseSignal(nf.time_ms, current_id, 1, flag)
-	return current_id, nil
+	notifState.Lock()
+	ongoing_notifications[id] = flag
+	notifState.Unlock()
+	go SendCloseSignal(nf.time_ms, id, 1, flag)
+	return id, nil
 }
 
 func (n DBusNotify) CloseNotification(id uint32) *dbus.Error {
+	// id 0 is never a real notification; the loop below would wrap around and never end.
+	if id == 0 {
+		return nil
+	}
 	count := 0
+	notifState.Lock()
 	for i := current_id; i >= id; i-- {
 		flag, ok := ongoing_notifications[i]
 		if ok {
-			flag <- 3
+			// The buffer holds one pending close; if it is full, a close is already queued.
+			select {
+			case flag <- 3:
+			default:
+			}
 		}
 		count++
 	}
+	notifState.Unlock()
 
 	hyprsock.DismissNotify(count)
 
@@ -163,6 +183,17 @@ func (n DBusNotify) CloseNotification(id uint32) *dbus.Error {
 
 func (n DBusNotify) GetServerInformation() (string, string, string, string, *dbus.Error) {
 	return PACKAGE, VENDOR, VERSION, FDN_SPEC_VERSION, nil
+}
+
+// emitClose sends the NotificationClosed signal. It is a variable so tests can
+// replace it: conn is nil outside InitDBus.
+var emitClose = func(id uint32, reason uint32) {
+	conn.Emit(
+		FDN_PATH,
+		"org.freedesktop.Notifications.NotificationClosed",
+		id,
+		reason,
+	)
 }
 
 func SendCloseSignal(timeout int32, id uint32, reason uint32, flag chan uint32) {
@@ -175,14 +206,11 @@ func SendCloseSignal(timeout int32, id uint32, reason uint32, flag chan uint32) 
 	case <-tick.C:
 	case reason = <-flag:
 	}
-	conn.Emit(
-		FDN_PATH,
-		"org.freedesktop.Notifications.NotificationClosed",
-		id,
-		reason,
-	)
+	emitClose(id, reason)
 
+	notifState.Lock()
 	delete(ongoing_notifications, id)
+	notifState.Unlock()
 }
 
 func parse_hints(nf *Notification, hints map[string]dbus.Variant) {
