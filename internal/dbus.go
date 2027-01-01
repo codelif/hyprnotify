@@ -68,6 +68,7 @@ const DBUS_XML = `<node name="` + FDN_PATH + `">
 var (
 	conn                        *dbus.Conn
 	hyprsock                    HyprConn
+	notifier                    hyprNotifier           = &hyprsock // tests swap in a fake
 	ongoing_notifications       map[uint32]chan uint32 = make(map[uint32]chan uint32)
 	current_id                  uint32                 = 0
 	notification_padding_regexp *regexp.Regexp         = regexp.MustCompile("^\\s*|(\n)\\s*(.)")
@@ -82,6 +83,12 @@ var notifState sync.Mutex
 const wrapLimit = 50
 
 type DBusNotify string
+
+// hyprNotifier is the part of the Hyprland socket that the D-Bus methods use.
+type hyprNotifier interface {
+	SendNotification(nf *Notification)
+	DismissNotify(last int)
+}
 
 func (n DBusNotify) GetCapabilities() ([]string, *dbus.Error) {
 	cap := []string{"body"}
@@ -142,7 +149,7 @@ func (n DBusNotify) Notify(
 	} else if expire_timeout != -1 {
 		nf.time_ms = 2147483647
 	}
-	hyprsock.SendNotification(&nf)
+	notifier.SendNotification(&nf)
 
 	if sound {
 		go PlayAudio()
@@ -163,6 +170,11 @@ func (n DBusNotify) CloseNotification(id uint32) *dbus.Error {
 	}
 	count := 0
 	notifState.Lock()
+	// Ids above current_id have not been handed out, so there is nothing to dismiss.
+	if id > current_id {
+		notifState.Unlock()
+		return nil
+	}
 	for i := current_id; i >= id; i-- {
 		flag, ok := ongoing_notifications[i]
 		if ok {
@@ -176,7 +188,7 @@ func (n DBusNotify) CloseNotification(id uint32) *dbus.Error {
 	}
 	notifState.Unlock()
 
-	hyprsock.DismissNotify(count)
+	notifier.DismissNotify(count)
 
 	return nil
 }
